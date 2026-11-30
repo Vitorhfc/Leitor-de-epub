@@ -1,88 +1,561 @@
-:root{
-    --ink:#12161D; --ink-2:#1B212C; --ink-3:#232A38; --hair:#2B3242;
-    --paper:#E9E4D8; --paper-dim:#9AA1B2; --brass:#C9A227; --brass-soft:rgba(201,162,39,.35);
-    --danger:#C1584A; --radius-s:4px; --radius-m:10px;
-    --serif:Georgia,"Iowan Old Style","Palatino Linotype","Book Antiqua",serif;
-    --sans:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  }
-  *,*::before,*::after{ box-sizing:border-box; }
-  html,body{ height:100%; margin:0; }
-  body{ background:var(--ink); color:var(--paper); font-family:var(--sans); overflow:hidden; -webkit-font-smoothing:antialiased; }
-  #app{ height:100vh; height:100dvh; display:flex; flex-direction:column; }
-  [hidden]{ display:none !important; }
-  button{ font:inherit; }
+/* ==========================================================================
+   Leitor de EPUB — estilos da interface
+   (o estilo do texto do livro é gerado em script.js, dentro do Shadow DOM)
+   ========================================================================== */
 
-  /* LIBRARY */
-  #view-library{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px 20px; overflow-y:auto; }
-  .library-inner{ width:100%; max-width:560px; }
-  .brand{ display:flex; align-items:baseline; gap:10px; margin-bottom:28px; }
-  .brand-mark{ font-family:var(--serif); font-size:24px; color:var(--brass); }
-  .brand-name{ font-family:var(--serif); font-size:19px; letter-spacing:.2px; }
-  .dropzone{ border:1px solid var(--hair); border-radius:var(--radius-m); padding:40px 24px; text-align:center; cursor:pointer; transition:border-color .2s,background .2s; background:var(--ink-2); }
-  .dropzone:hover,.dropzone.drag{ border-color:var(--brass); background:var(--ink-3); }
-  .dropzone-icon{ margin-bottom:14px; opacity:.85; color:var(--brass); }
-  .dropzone-title{ font-family:var(--serif); font-size:17px; margin-bottom:4px; }
-  .dropzone-sub{ font-size:13px; color:var(--paper-dim); }
-  .hint{ font-size:12px; color:var(--paper-dim); text-align:center; margin-top:14px; line-height:1.5; }
-  .library-section-title{ font-size:13px; color:var(--paper-dim); margin:32px 0 12px; }
-  .spine-row{ display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; }
-  .spine{ flex:0 0 108px; height:156px; background:var(--ink-2); border:1px solid var(--hair); border-radius:var(--radius-s); border-top:3px solid hsl(var(--hue) 55% 48%); padding:12px 10px 10px; display:flex; flex-direction:column; text-align:left; color:var(--paper); cursor:pointer; position:relative; }
-  .spine:hover,.spine:focus-visible{ border-color:var(--brass-soft); outline:none; }
-  .spine-title{ font-family:var(--serif); font-size:13px; line-height:1.3; flex:1; overflow:hidden; }
-  .spine-author{ font-size:11px; color:var(--paper-dim); margin:6px 0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .spine-progress{ height:3px; background:var(--hair); border-radius:2px; overflow:hidden; }
-  .spine-progress span{ display:block; height:100%; background:var(--brass); }
-  .spine-remove{ position:absolute; top:4px; right:4px; width:18px; height:18px; border:none; background:transparent; color:var(--paper-dim); cursor:pointer; font-size:14px; line-height:1; border-radius:50%; }
-  .spine-remove:hover{ color:var(--danger); }
+/* ---------- Variáveis e base ---------- */
+:root {
+  --ink: #12161D;
+  --ink-2: #1B212C;
+  --ink-3: #232A38;
+  --hair: #2B3242;
 
-  /* READER */
-  #view-reader{ position:fixed; inset:0; display:flex; flex-direction:column; background:var(--ink); }
-  .topbar,.statusbar{ display:flex; align-items:center; padding:10px 14px; gap:10px; transition:opacity .25s; z-index:2; background:var(--ink); }
-  .topbar{ border-bottom:1px solid var(--hair); }
-  .statusbar{ border-top:1px solid var(--hair); flex-direction:column; align-items:stretch; gap:6px; padding-top:8px; }
-  .chrome-hidden .topbar,.chrome-hidden .statusbar{ opacity:0; pointer-events:none; }
-  .icon-btn{ background:none; border:none; color:var(--paper); cursor:pointer; padding:6px; display:flex; border-radius:var(--radius-s); }
-  .icon-btn:hover{ background:var(--ink-2); }
-  .reader-title{ flex:1; text-align:center; font-family:var(--serif); font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .viewport-wrap{ flex:1; position:relative; overflow:hidden; }
-  #book-host{ position:absolute; inset:0; }
-  .tap-chevron{ position:absolute; top:50%; transform:translateY(-50%); opacity:0; transition:opacity .2s; pointer-events:none; color:var(--brass); }
-  .viewport-wrap:hover .tap-chevron{ opacity:.35; }
-  .tap-chevron.left{ left:8px; } .tap-chevron.right{ right:8px; }
-  .status-row{ display:flex; justify-content:space-between; font-size:11px; color:var(--paper-dim); }
-  .progress-track{ height:2px; background:var(--hair); border-radius:2px; overflow:hidden; }
-  .progress-track span{ display:block; height:100%; background:var(--brass); }
+  --paper: #E9E4D8;
+  --paper-dim: #9AA1B2;
+  --brass: #C9A227;
+  --brass-soft: rgba(201, 162, 39, .35);
+  --danger: #C1584A;
 
-  /* PANELS */
-  .panel-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,.4); opacity:0; pointer-events:none; transition:opacity .2s; z-index:3; }
-  .panel-backdrop.show{ opacity:1; pointer-events:auto; }
-  .panel{ position:fixed; top:0; right:0; bottom:0; width:min(320px,86vw); background:var(--ink-2); border-left:1px solid var(--hair); transform:translateX(100%); transition:transform .25s ease; z-index:4; display:flex; flex-direction:column; padding:20px; overflow-y:auto; }
-  .panel.show{ transform:translateX(0); }
-  .panel h3{ font-family:var(--serif); font-size:15px; margin:0 0 16px; }
-  .theme-row{ display:flex; gap:10px; margin-bottom:22px; }
-  .theme-swatch{ flex:1; height:52px; border-radius:var(--radius-s); border:1px solid var(--hair); cursor:pointer; display:flex; align-items:center; justify-content:center; font-family:var(--serif); font-size:12px; }
-  .theme-swatch.active{ border-color:var(--brass); box-shadow:0 0 0 1px var(--brass); }
-  .theme-swatch.paper{ background:#FAF6EE; color:#2B2620; }
-  .theme-swatch.sepia{ background:#F0E4CC; color:#4B3B23; }
-  .theme-swatch.night{ background:#1B1B1F; color:#D8D5CC; border-color:#333; }
-  .field-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
-  .field-label{ font-size:13px; color:var(--paper-dim); }
-  .stepper{ display:flex; align-items:center; gap:10px; }
-  .stepper button{ width:30px; height:30px; border-radius:50%; border:1px solid var(--hair); background:var(--ink-3); color:var(--paper); cursor:pointer; font-size:14px; }
-  .font-toggle{ display:flex; border:1px solid var(--hair); border-radius:var(--radius-s); overflow:hidden; width:100%; }
-  .font-toggle button{ flex:1; padding:7px 10px; background:var(--ink-3); border:none; color:var(--paper-dim); cursor:pointer; font-size:12px; }
-  .font-toggle button.active{ background:var(--brass); color:#1B1608; }
-  .toc-item{ display:block; width:100%; text-align:left; background:none; border:none; color:var(--paper); padding:10px 4px; border-bottom:1px solid var(--hair); cursor:pointer; font-size:13px; font-family:var(--serif); }
-  .toc-item:hover{ color:var(--brass); }
+  --radius-s: 4px;
+  --radius-m: 10px;
 
-  #toast{ position:fixed; bottom:24px; left:50%; transform:translate(-50%,12px); background:var(--ink-3); border:1px solid var(--hair); padding:10px 16px; border-radius:var(--radius-s); font-size:13px; opacity:0; pointer-events:none; transition:opacity .25s,transform .25s; z-index:10; max-width:86vw; text-align:center; }
-  #toast.show{ opacity:1; transform:translate(-50%,0); }
-  #loading-overlay{ position:fixed; inset:0; background:rgba(18,22,29,.88); display:flex; align-items:center; justify-content:center; z-index:20; flex-direction:column; gap:12px; }
-  .spinner{ width:26px; height:26px; border-radius:50%; border:2px solid var(--hair); border-top-color:var(--brass); animation:spin .8s linear infinite; }
-  @keyframes spin{ to{ transform:rotate(360deg); } }
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+  --sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
 
-  /* MODOS DE LEITURA / EFEITOS */
-  .viewport-wrap{ background:var(--reader-bg, var(--ink)); }
-  .mode-scroll .tap-chevron{ display:none; }
-  .font-toggle button{ padding:7px 6px; }
-  .panel.no-effect .effect-row{ opacity:.45; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--sans);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+}
+
+
+/* ---------- Biblioteca ---------- */
+#view-library {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  overflow-y: auto;
+}
+
+.library-inner {
+  width: 100%;
+  max-width: 560px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.brand-mark {
+  font-family: var(--serif);
+  font-size: 24px;
+  color: var(--brass);
+}
+
+.brand-name {
+  font-family: var(--serif);
+  font-size: 19px;
+  letter-spacing: .2px;
+}
+
+.dropzone {
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-m);
+  padding: 40px 24px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--ink-2);
+  transition: border-color .2s, background .2s;
+}
+
+.dropzone:hover,
+.dropzone.drag {
+  border-color: var(--brass);
+  background: var(--ink-3);
+}
+
+.dropzone-icon {
+  margin-bottom: 14px;
+  opacity: .85;
+  color: var(--brass);
+}
+
+.dropzone-title {
+  font-family: var(--serif);
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+
+.dropzone-sub {
+  font-size: 13px;
+  color: var(--paper-dim);
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--paper-dim);
+  text-align: center;
+  margin-top: 14px;
+  line-height: 1.5;
+}
+
+.library-section-title {
+  font-size: 13px;
+  color: var(--paper-dim);
+  margin: 32px 0 12px;
+}
+
+.spine-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+/* Cada livro aparece como uma "lombada"; a cor vem do título (--hue) */
+.spine {
+  flex: 0 0 108px;
+  height: 156px;
+  padding: 12px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  text-align: left;
+  color: var(--paper);
+  background: var(--ink-2);
+  border: 1px solid var(--hair);
+  border-top: 3px solid hsl(var(--hue) 55% 48%);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.spine:hover,
+.spine:focus-visible {
+  border-color: var(--brass-soft);
+  outline: none;
+}
+
+.spine-title {
+  flex: 1;
+  font-family: var(--serif);
+  font-size: 13px;
+  line-height: 1.3;
+  overflow: hidden;
+}
+
+.spine-author {
+  margin: 6px 0 8px;
+  font-size: 11px;
+  color: var(--paper-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spine-progress {
+  height: 3px;
+  background: var(--hair);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.spine-progress span {
+  display: block;
+  height: 100%;
+  background: var(--brass);
+}
+
+.spine-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--paper-dim);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.spine-remove:hover {
+  color: var(--danger);
+}
+
+
+/* ---------- Leitor ---------- */
+#view-reader {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ink);
+}
+
+.topbar,
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--ink);
+  z-index: 2;
+  transition: opacity .25s;
+}
+
+.topbar {
+  border-bottom: 1px solid var(--hair);
+}
+
+.statusbar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hair);
+}
+
+/* Toque no centro da página esconde as barras */
+.chrome-hidden .topbar,
+.chrome-hidden .statusbar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.icon-btn {
+  display: flex;
+  padding: 6px;
+  border: none;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--ink-2);
+}
+
+.icon-btn-text {
+  font-family: var(--serif);
+  font-size: 15px;
+}
+
+.reader-title {
+  flex: 1;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --reader-bg é definida pelo script conforme o tema escolhido */
+.viewport-wrap {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: var(--reader-bg, var(--ink));
+}
+
+#book-host {
+  position: absolute;
+  inset: 0;
+}
+
+.tap-chevron {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--brass);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+
+.tap-chevron.left  { left: 8px; }
+.tap-chevron.right { right: 8px; }
+
+.viewport-wrap:hover .tap-chevron {
+  opacity: .35;
+}
+
+.mode-scroll .tap-chevron {
+  display: none;
+}
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--paper-dim);
+}
+
+.progress-track {
+  height: 2px;
+  background: var(--hair);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--brass);
+}
+
+
+/* ---------- Painéis laterais (aparência e sumário) ---------- */
+.panel-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+  z-index: 3;
+}
+
+.panel-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(320px, 86vw);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: var(--ink-2);
+  border-left: 1px solid var(--hair);
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform .25s ease;
+  z-index: 4;
+}
+
+.panel.show {
+  transform: translateX(0);
+}
+
+.panel h3 {
+  margin: 0 0 16px;
+  font-family: var(--serif);
+  font-size: 15px;
+}
+
+/* Temas */
+.theme-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.theme-swatch {
+  flex: 1;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-size: 12px;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.theme-swatch.active {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 1px var(--brass);
+}
+
+.theme-swatch.paper { background: #FAF6EE; color: #2B2620; }
+.theme-swatch.sepia { background: #F0E4CC; color: #4B3B23; }
+.theme-swatch.night { background: #1B1B1F; color: #D8D5CC; border-color: #333; }
+
+/* Campos de ajuste */
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.field-row.stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 13px;
+  color: var(--paper-dim);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stepper button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--hair);
+  border-radius: 50%;
+  background: var(--ink-3);
+  color: var(--paper);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.font-toggle {
+  display: flex;
+  width: 100%;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-s);
+  overflow: hidden;
+}
+
+.font-toggle button {
+  flex: 1;
+  padding: 7px 6px;
+  border: none;
+  background: var(--ink-3);
+  color: var(--paper-dim);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.font-toggle button.active {
+  background: var(--brass);
+  color: #1B1608;
+}
+
+/* No modo rolagem o efeito de página não se aplica */
+.panel.no-effect .effect-row {
+  opacity: .45;
+}
+
+/* Sumário */
+.toc-item {
+  display: block;
+  width: 100%;
+  padding: 10px 4px;
+  text-align: left;
+  font-family: var(--serif);
+  font-size: 13px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--hair);
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.toc-item:hover {
+  color: var(--brass);
+}
+
+.toc-empty {
+  font-size: 13px;
+  color: var(--paper-dim);
+}
+
+
+/* ---------- Avisos e carregamento ---------- */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  max-width: 86vw;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 13px;
+  background: var(--ink-3);
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-s);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition: opacity .25s, transform .25s;
+  z-index: 10;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+#loading-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(18, 22, 29, .88);
+  z-index: 20;
+}
+
+.loading-text {
+  font-size: 13px;
+  color: var(--paper-dim);
+}
+
+.spinner {
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--hair);
+  border-top-color: var(--brass);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
