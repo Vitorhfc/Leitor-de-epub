@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leitor</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Leitor</h1>
+    <input type="file" id="arquivo" accept=".epub,.pdf,.md,.markdown">
+  </header>
+
+  <main id="leitor">
+    <p>Escolha um arquivo .epub, .pdf ou .md</p>
+  </main>
+
+  <!-- Bibliotecas (precisa de internet) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+
+  <!-- Um arquivo por formato -->
+  <script src="js/formatos/epub.js"></script>
+  <script src="js/formatos/pdf.js"></script>
+  <script src="js/formatos/markdown.js"></script>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
