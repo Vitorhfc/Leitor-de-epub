@@ -1,28 +1,169 @@
-mark.grifo { background: #ffe66d; color: inherit; cursor: pointer; }
+/* #region Marcação */
+mark.grifo {
+  background: var(--grifo);
+  color: inherit;
+  cursor: pointer;
+  border-radius: 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background var(--d-1) var(--ease);
+}
 
+mark.grifo:hover { background: var(--grifo-forte); }
+/* #endregion */
+
+/* #region Barra de seleção */
 .barra-grifo {
   position: fixed;
   left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--base-inferior) + env(safe-area-inset-bottom, 0px) + 4.25rem);
   transform: translateX(-50%);
   display: flex;
-  gap: 8px;
-  padding: 8px;
-  background: #222;
-  border-radius: 8px;
+  gap: var(--e1);
+  padding: var(--e1);
+  background: var(--tinta);
+  color: var(--papel);
+  border-radius: var(--raio);
   white-space: nowrap;
-  z-index: 10;
+  z-index: 15;
+  animation: surgir-barra var(--d-1) var(--ease);
 }
+
 .barra-grifo[hidden], .barra-grifo button[hidden] { display: none; }
-.barra-grifo button { min-height: 44px; padding: 0 20px; font-size: 16px; }
 
-.painel-grifos { max-width: 700px; margin: 12px auto 0; padding: 0 16px; }
-.painel-grifos li { margin: 8px 0; overflow-wrap: anywhere; }
-.painel-grifos .pendente q { color: #a33; }
+.barra-grifo button {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--raio-fino);
+  font: 600 var(--t-ui) / 1 var(--sans);
+}
 
-/* camada de texto do PDF: texto transparente por cima do canvas */
+.barra-grifo button:first-child:not([hidden]) {
+  background: var(--grifo-solido);
+  color: #1b1708;
+}
+
+.barra-grifo button:focus-visible {
+  outline-color: var(--papel);
+  outline-offset: -4px;
+}
+
+@keyframes surgir-barra {
+  from { opacity: 0; transform: translate(-50%, 0.5rem); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (min-width: 48rem) {
+  .barra-grifo { bottom: calc(var(--base-inferior) + env(safe-area-inset-bottom, 0px) + var(--e4)); }
+}
+/* #endregion */
+
+/* #region Painel de grifos */
+.painel-grifos {
+  position: fixed;
+  right: var(--margem-dir);
+  bottom: calc(var(--base-inferior) + env(safe-area-inset-bottom, 0px) + var(--e4));
+  z-index: 14;
+}
+
+.painel-grifos[hidden] { display: none; }
+
+.painel-grifos summary {
+  display: block;
+  max-width: min(18rem, calc(100vw - 2 * var(--margem)));
+  height: 2.75rem;
+  padding: 0 var(--e4);
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-fino);
+  background: var(--superficie);
+  font: 600 var(--t-min) / 2.625rem var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+}
+
+.painel-grifos summary::-webkit-details-marker { display: none; }
+
+.painel-grifos[open] {
+  width: min(24rem, calc(100vw - 2 * var(--margem)));
+  max-height: min(60dvh, 32rem);
+  overflow-y: auto;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  animation: surgir-painel var(--d-2) var(--ease);
+}
+
+.painel-grifos[open] summary {
+  position: sticky;
+  top: 0;
+  max-width: none;
+  border: 0;
+  border-bottom: 1px solid var(--linha);
+  border-radius: 0;
+}
+
+.painel-grifos ul {
+  margin: 0;
+  padding: var(--e2) var(--e4) var(--e4);
+  list-style: none;
+}
+
+.painel-grifos li {
+  margin: 0;
+  padding: var(--e3) 0;
+  border-bottom: 1px solid var(--linha);
+  font: 400 0.9375rem / 1.5 var(--serifa);
+  overflow-wrap: anywhere;
+}
+
+.painel-grifos li:last-child { border-bottom: 0; }
+
+.painel-grifos q {
+  display: block;
+  padding-inline-start: var(--e3);
+  border-inline-start: 3px solid var(--grifo-solido);
+  font-style: italic;
+  quotes: none;
+}
+
+.painel-grifos .pendente { color: var(--destaque); }
+
+.painel-grifos li button {
+  min-height: 2.75rem;
+  margin-top: var(--e2);
+  padding: 0 var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-fino);
+  color: var(--tinta);
+  font: 600 var(--t-min) / 1 var(--sans);
+  transition: border-color var(--d-1) var(--ease);
+}
+
+.painel-grifos li button:hover { border-color: var(--destaque); }
+
+@keyframes surgir-painel {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (min-width: 70rem) {
+  .painel-grifos[open] {
+    inset: var(--h-cab) 0 0 auto;
+    width: 22rem;
+    max-height: none;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+  }
+}
+/* #endregion */
+
+/* #region Camada de texto do PDF */
 .folha-pdf { position: relative; width: fit-content; max-width: 100%; margin: 0 auto 12px; }
 .folha-pdf .pagina-pdf { margin: 0; }
 .textLayer { position: absolute; top: 0; left: 0; overflow: hidden; line-height: 1; text-align: initial; }
 .textLayer span, .textLayer br { position: absolute; color: transparent; white-space: pre; transform-origin: 0 0; cursor: text; }
 .textLayer mark.grifo { color: transparent; background: rgba(255, 215, 0, 0.4); }
+/* #endregion */

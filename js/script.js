@@ -1,29 +1,38 @@
 const inputArquivo = document.getElementById('arquivo');
 const leitor = document.getElementById('leitor');
 
+const FORMATOS = [
+  { chave: 'epub', rotulo: 'EPUB', extensoes: ['.epub'], abrir: abrirEpub },
+  { chave: 'pdf', rotulo: 'PDF', extensoes: ['.pdf'], abrir: abrirPdf },
+  { chave: 'markdown', rotulo: 'Markdown', extensoes: ['.md', '.markdown'], abrir: abrirMarkdown }
+];
+
 inputArquivo.addEventListener('change', async function () {
   const arquivo = inputArquivo.files[0];
   if (!arquivo) return;
 
   const nome = arquivo.name.toLowerCase();
+  const formato = FORMATOS.find(function (f) {
+    return f.extensoes.some(function (extensao) { return nome.endsWith(extensao); });
+  });
+
+  if (!formato) {
+    Interface.erro('Formato não suportado. Escolha um arquivo EPUB, PDF ou Markdown.');
+    return;
+  }
+
   Grifos.fechar();
-  leitor.textContent = 'Carregando...';
+  leitor.textContent = '';
+  Interface.carregando(arquivo.name, formato);
   inputArquivo.disabled = true; // evita misturar dois arquivos durante o carregamento
 
   try {
-    if (nome.endsWith('.epub')) {
-      await abrirEpub(arquivo, leitor);
-    } else if (nome.endsWith('.pdf')) {
-      await abrirPdf(arquivo, leitor);
-    } else if (nome.endsWith('.md') || nome.endsWith('.markdown')) {
-      await abrirMarkdown(arquivo, leitor);
-    } else {
-      leitor.textContent = 'Formato não suportado.';
-    }
+    await formato.abrir(arquivo, leitor);
+    inputArquivo.disabled = false;
+    Interface.pronto();
   } catch (erro) {
     console.error(erro);
-    leitor.textContent = 'Erro ao abrir o arquivo: ' + erro.message;
-  } finally {
     inputArquivo.disabled = false;
+    Interface.erro('Não foi possível abrir o arquivo: ' + erro.message);
   }
 });

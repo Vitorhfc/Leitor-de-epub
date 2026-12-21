@@ -31,11 +31,11 @@ async function abrirEpub(arquivo, leitor) {
 
   // 3) monta a tela: barra de navegação + área do texto
   leitor.innerHTML =
-    '<div class="nav-epub">' +
-    '<button id="anterior">← Anterior</button>' +
-    '<span id="posicao"></span>' +
-    '<button id="proximo">Próximo →</button>' +
-    '</div>' +
+    '<nav class="nav-epub" aria-label="Capítulos">' +
+    '<button type="button" id="anterior"><span>Anterior</span></button>' +
+    '<span id="posicao" aria-live="polite"></span>' +
+    '<button type="button" id="proximo"><span>Próximo</span></button>' +
+    '</nav>' +
     '<div id="capitulo"></div>';
 
   const areaCapitulo = document.getElementById('capitulo');
@@ -72,6 +72,7 @@ async function abrirEpub(arquivo, leitor) {
     btnAnterior.disabled = indice === 0;
     btnProximo.disabled = indice === capitulos.length - 1;
     window.scrollTo(0, 0);
+    Interface.capitulo(indice, capitulos.length);
     Grifos.abrir(areaCapitulo, docId, caminho, capitulos);
   }
 
