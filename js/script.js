@@ -28,6 +28,11 @@ inputArquivo.addEventListener('change', async function () {
 
   try {
     await formato.abrir(arquivo, leitor);
+    // PDF e Markdown são identificados pelo nome: avisa se o conteúdo mudou
+    if (formato.chave !== 'epub' && window.crypto && crypto.subtle) {
+      const resumo = await crypto.subtle.digest('SHA-256', await arquivo.arrayBuffer());
+      Grifos.conferir(Array.from(new Uint8Array(resumo), function (b) { return b.toString(16).padStart(2, '0'); }).join(''));
+    }
     inputArquivo.disabled = false;
     Interface.pronto();
   } catch (erro) {

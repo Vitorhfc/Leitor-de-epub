@@ -18,6 +18,16 @@
   --grifo-solido: light-dark(#d4a919, #b88f26);
   --grifo-pdf: rgb(255 213 40 / 0.45);
   --grifo-pdf-forte: rgb(255 190 0 / 0.65);
+  --g-amarelo: #f2c230;
+  --s-amarelo: light-dark(#8a6d00, #e0b84a);
+  --g-verde: #6cc98a;
+  --s-verde: light-dark(#23744a, #7fd1a0);
+  --g-azul: #6fadee;
+  --s-azul: light-dark(#2b64a8, #86b9f0);
+  --g-rosa: #ef85b4;
+  --s-rosa: light-dark(#b0356c, #f095bd);
+  --g-laranja: #f59a45;
+  --s-laranja: light-dark(#a84f10, #f0a060);
   --selecao: light-dark(rgb(31 75 63 / 0.22), rgb(140 196 176 / 0.32));
 }
 

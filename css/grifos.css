@@ -1,24 +1,22 @@
 /* #region Marcação */
-mark.grifo {
-  background: var(--grifo);
-  color: inherit;
-  cursor: pointer;
-  border-radius: 0.12em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  transition: background var(--d-1) var(--ease);
-}
-
-mark.grifo:hover { background: var(--grifo-forte); }
-
-/* grifo tocado: traço inferior, sem deslocar o texto */
-mark.grifo.ativo {
-  background: var(--grifo-forte);
-  box-shadow: inset 0 -2px var(--grifo-solido);
-}
-
-/* grifos sobrepostos não escurecem em dobro */
-mark.grifo mark.grifo:not(.ativo) { background: transparent; }
+[data-g="amarelo"] { --g: var(--g-amarelo); }
+[data-s="amarelo"] { --s: var(--s-amarelo); }
+[data-cor="amarelo"] { --g: var(--g-amarelo); --s: var(--s-amarelo); }
+[data-g="verde"] { --g: var(--g-verde); }
+[data-s="verde"] { --s: var(--s-verde); }
+[data-cor="verde"] { --g: var(--g-verde); --s: var(--s-verde); }
+[data-g="azul"] { --g: var(--g-azul); }
+[data-s="azul"] { --s: var(--s-azul); }
+[data-cor="azul"] { --g: var(--g-azul); --s: var(--s-azul); }
+[data-g="rosa"] { --g: var(--g-rosa); }
+[data-s="rosa"] { --s: var(--s-rosa); }
+[data-cor="rosa"] { --g: var(--g-rosa); --s: var(--s-rosa); }
+[data-g="laranja"] { --g: var(--g-laranja); }
+[data-s="laranja"] { --s: var(--s-laranja); }
+[data-cor="laranja"] { --g: var(--g-laranja); --s: var(--s-laranja); }
+mark.marcacao { background: transparent; color: inherit; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+mark.marcacao[data-g] { background: color-mix(in srgb, var(--g) 40%, transparent); }
+mark.marcacao[data-s] { text-decoration: underline solid var(--s); text-decoration-thickness: 0.12em; text-underline-offset: 0.18em; }
 /* #endregion */
 
 /* #region Barra de seleção */
@@ -45,11 +43,6 @@ mark.grifo mark.grifo:not(.ativo) { background: transparent; }
   padding: 0 20px;
   border-radius: var(--raio-fino);
   font: 600 var(--t-ui) / 1 var(--sans);
-}
-
-.barra-grifo button:first-child:not([hidden]) {
-  background: var(--grifo-solido);
-  color: #1b1708;
 }
 
 .barra-grifo button:focus-visible {
@@ -193,8 +186,52 @@ mark.grifo mark.grifo:not(.ativo) { background: transparent; }
   forced-color-adjust: none;
   mix-blend-mode: multiply;        /* a cor não encobre as letras da página */
 }
-/* a página do PDF é sempre clara, então o grifo não muda com o tema */
-.textLayer mark.grifo { color: transparent; background: var(--grifo-pdf); border-radius: 0; }
-.textLayer mark.grifo:hover, .textLayer mark.grifo.ativo { background: var(--grifo-pdf-forte); }
-.textLayer mark.grifo mark.grifo:not(.ativo) { background: transparent; }
+/* a página do PDF é sempre clara: usa as cores do tema claro */
+.textLayer { color-scheme: light; }
+.textLayer mark.marcacao { color: transparent; }
 /* #endregion */
+
+/* #region Cores */
+.barra-grifo { flex-direction: column; align-items: center; max-width: calc(100vw - 1rem); }
+.barra-grifo:has(> button) { flex-direction: row; }
+.barra-grifo .linha { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--e1); white-space: normal; }
+.barra-grifo button { padding: 0 var(--e3); }
+.cores { display: flex; }
+.barra-grifo button.cor, .painel-grifos li button.cor { width: 2.5rem; min-height: 2.75rem; padding: 0; border: 0; }
+.cor::before { content: ""; display: block; width: 1.25rem; height: 1.25rem; margin: auto; border-radius: 50%; background: var(--g); }
+.cor[aria-pressed="true"]::before { box-shadow: 0 0 0 2px var(--papel), 0 0 0 4px var(--s); }
+.painel-grifos q[data-cor] { border-color: var(--s); }
+.painel-grifos small { color: var(--tinta-suave); font: 600 var(--t-min) / 1.8 var(--sans); }
+/* #endregion */
+
+/* #region Notas */
+mark.marcacao[data-n] { position: relative; }
+mark.marcacao[data-n]:not([data-g], [data-s]) { text-decoration: underline dotted var(--destaque); text-underline-offset: 0.18em; }
+mark.marcacao[data-nf]::after { content: ""; position: absolute; top: 0; right: -0.2em; width: 0.4em; height: 0.4em; border-radius: 50%; background: var(--destaque); }
+.editor-nota { width: min(30rem, calc(100vw - 1.5rem)); padding: var(--e4); border: 1px solid var(--linha); border-radius: var(--raio); background: var(--superficie); color: var(--tinta); }
+.editor-nota::backdrop { background: rgb(0 0 0 / 0.35); }
+.editor-nota q { display: block; max-height: 5.5rem; overflow: auto; margin-bottom: var(--e3); font: italic 400 0.9375rem / 1.5 var(--serifa); }
+.editor-nota label { font: 600 var(--t-min) / 2 var(--sans); }
+.editor-nota textarea { display: block; width: 100%; padding: var(--e3); border: 1px solid var(--linha); border-radius: var(--raio-fino); background: var(--papel); color: inherit; font: 400 1rem / 1.5 var(--sans); resize: vertical; }
+.editor-nota .acoes { display: flex; justify-content: flex-end; gap: var(--e2); margin-top: var(--e3); }
+.editor-nota button { min-height: 2.75rem; padding: 0 var(--e4); border: 1px solid var(--linha); border-radius: var(--raio-fino); font-weight: 600; }
+.editor-nota button:last-child { background: var(--principal); color: var(--sobre-principal); }
+.editor-nota .excluir { margin-inline-end: auto; }
+.painel-grifos p { margin: var(--e2) 0 0; white-space: pre-wrap; font-family: var(--sans); }
+.painel-grifos .abas { display: flex; gap: var(--e2); }
+.painel-grifos li .abas button, .painel-grifos .abas button[aria-pressed="true"] { background: var(--principal); color: var(--sobre-principal); }
+/* #endregion */
+.textLayer mark.marcacao[data-s] { text-decoration-thickness: max(2px, 0.12em); }
+
+/* #region Caderno e gaveta de estudo */
+body[data-estado="inicio"] #estudo { display: none; }
+#estudo { position: relative; }
+#estudo[data-alerta]::after { content: ""; position: absolute; top: 0.5rem; right: 0.5rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--destaque); }
+.painel-grifos:not([open]) { display: none; }
+.painel-grifos[open] { inset: var(--h-cab) 0 0 auto; width: min(22rem, 100%); max-height: none; border-width: 0 0 0 1px; border-radius: 0; overscroll-behavior: contain; }
+.painel-grifos[open] summary { z-index: 1; display: flex; align-items: center; justify-content: space-between; }
+.painel-grifos summary::after { content: "✕"; }
+.painel-grifos textarea { display: block; width: 100%; padding: var(--e3); border: 1px solid var(--linha); border-radius: var(--raio-fino); background: var(--papel); color: var(--tinta); font: 400 1rem / 1.5 var(--sans); resize: vertical; }
+@media (max-width: 24rem) { .documento-formato { display: none; } }
+/* #endregion */
+.painel-grifos textarea + small { display: block; margin-bottom: var(--e2); }

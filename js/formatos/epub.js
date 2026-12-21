@@ -73,7 +73,7 @@ async function abrirEpub(arquivo, leitor) {
     btnProximo.disabled = indice === capitulos.length - 1;
     window.scrollTo(0, 0);
     Interface.capitulo(indice, capitulos.length);
-    Grifos.abrir(areaCapitulo, docId, caminho, capitulos);
+    Grifos.abrir(areaCapitulo, docId, caminho, capitulos, function (secao) { return mostrar(capitulos.indexOf(secao)); });
   }
 
   btnAnterior.onclick = function () { mostrar(atual - 1); };
