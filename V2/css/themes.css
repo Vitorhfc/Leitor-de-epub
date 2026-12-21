@@ -1,0 +1,20 @@
+:root[data-theme='sepia'] {
+  --paper: #efdfbd; --paper-2: #e4d1a8; --ink: #3a2815; --ink-2: #7a6342; --line: #cfb98b;
+}
+
+:root[data-theme='dark'] {
+  --paper: #1d1914; --paper-2: #28231c; --ink: #e8dfcd; --ink-2: #a39680; --line: #3a3329;
+  --accent: #e08a9c; --on-accent: #2a1017; --grain-img: none; --shadow: 0 8px 28px rgb(0 0 0 / .5);
+}
+
+:root[data-theme='oled'] {
+  --paper: #000; --paper-2: #0d0d0d; --ink: #e2d9c8; --ink-2: #8f8470; --line: #2a2620;
+  --accent: #e08a9c; --on-accent: #2a1017; --grain-img: none; --shadow: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='auto'] {
+    --paper: #1d1914; --paper-2: #28231c; --ink: #e8dfcd; --ink-2: #a39680; --line: #3a3329;
+    --accent: #e08a9c; --on-accent: #2a1017; --grain-img: none; --shadow: 0 8px 28px rgb(0 0 0 / .5);
+  }
+}

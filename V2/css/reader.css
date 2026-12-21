@@ -1,0 +1,39 @@
+.topbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: calc(2px + var(--sat)) 8px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.heading { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.heading strong, .heading small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.heading strong { font-family: var(--font-read); font-size: .95rem; }
+.heading small { color: var(--ink-2); font-size: .75rem; }
+.topbar .btn { min-height: 40px; padding: 0 14px; font-size: .85rem; }
+
+.stage { position: relative; overflow: hidden; padding: 8px var(--margin); display: flex; justify-content: center; }
+#viewer { width: 100%; max-width: 760px; height: 100%; }
+
+.ribbon {
+  position: absolute; top: 0; right: 14px; z-index: 2;
+  width: 12px; height: 32px; background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / .25));
+}
+
+.bottombar { padding: 0 8px var(--sab); border-top: 1px solid var(--line); background: var(--paper); }
+.bottombar .row { display: flex; justify-content: space-between; max-width: 420px; margin: 0 auto; padding-bottom: 2px; }
+.bottombar .icon[data-sheet] { font-size: 1rem; font-weight: 600; }
+
+.progress { width: 100%; height: 20px; background: transparent; appearance: none; }
+.progress::-webkit-slider-runnable-track { height: 3px; background: var(--line); border-radius: 2px; }
+.progress::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border-radius: 50%; background: var(--accent); }
+.progress::-moz-range-track { height: 3px; background: var(--line); }
+.progress::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--accent); }
+
+.toc { display: grid; gap: 2px; padding: 8px 12px 20px; list-style: none; }
+.toc ol { padding-left: 16px; list-style: none; }
+.toc button {
+  width: 100%; min-height: 44px; padding: 8px 10px;
+  border: 0; border-radius: 8px; background: transparent; text-align: left;
+  font-family: var(--font-read);
+}
+.toc button:hover { background: var(--paper-2); }

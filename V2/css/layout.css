@@ -1,0 +1,15 @@
+#app { position: relative; z-index: 1; height: 100vh; height: 100svh; }
+
+.reader {
+  display: grid;
+  height: 100%;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: 1fr;
+}
+
+.topbar, .stage, .bottombar { grid-column: 1; min-width: 0; }
+
+@media (min-width: 900px) {
+  .reader { grid-template-columns: 1fr 0; transition: grid-template-columns .4s ease; }
+  .reader:has(#sheet[data-open='true']) { grid-template-columns: 1fr 380px; }
+}

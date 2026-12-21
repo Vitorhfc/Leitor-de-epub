@@ -1,0 +1,41 @@
+/* #region tokens */
+:root {
+  --font-read: 'Literata', Georgia, serif;
+  --font-ui: 'Inter', system-ui, sans-serif;
+  --paper: #f3ecdc;
+  --paper-2: #eae0cb;
+  --ink: #2a2118;
+  --ink-2: #6a5c4a;
+  --line: #d6c9ae;
+  --accent: #7a1f33;
+  --on-accent: #fff8f0;
+  --grain-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --hl-yellow: #f2cf4a;
+  --hl-green: #7fc98a;
+  --hl-blue: #79b4e8;
+  --hl-pink: #ef8fb0;
+  --hl-orange: #f2a35e;
+  --radius: 14px;
+  --shadow: 0 8px 28px rgb(50 30 15 / .16);
+  --margin: 24px;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+/* #endregion */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+
+body {
+  font: 15px/1.45 var(--font-ui);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: var(--grain-img);
+  transition: background-color .4s, color .4s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2 { font-family: var(--font-read); font-weight: 600; letter-spacing: -.01em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
