@@ -1,0 +1,28 @@
+mark.grifo { background: #ffe66d; color: inherit; cursor: pointer; }
+
+.barra-grifo {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: #222;
+  border-radius: 8px;
+  white-space: nowrap;
+  z-index: 10;
+}
+.barra-grifo[hidden], .barra-grifo button[hidden] { display: none; }
+.barra-grifo button { min-height: 44px; padding: 0 20px; font-size: 16px; }
+
+.painel-grifos { max-width: 700px; margin: 12px auto 0; padding: 0 16px; }
+.painel-grifos li { margin: 8px 0; overflow-wrap: anywhere; }
+.painel-grifos .pendente q { color: #a33; }
+
+/* camada de texto do PDF: texto transparente por cima do canvas */
+.folha-pdf { position: relative; width: fit-content; max-width: 100%; margin: 0 auto 12px; }
+.folha-pdf .pagina-pdf { margin: 0; }
+.textLayer { position: absolute; top: 0; left: 0; overflow: hidden; line-height: 1; text-align: initial; }
+.textLayer span, .textLayer br { position: absolute; color: transparent; white-space: pre; transform-origin: 0 0; cursor: text; }
+.textLayer mark.grifo { color: transparent; background: rgba(255, 215, 0, 0.4); }

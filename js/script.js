@@ -6,7 +6,9 @@ inputArquivo.addEventListener('change', async function () {
   if (!arquivo) return;
 
   const nome = arquivo.name.toLowerCase();
+  Grifos.fechar();
   leitor.textContent = 'Carregando...';
+  inputArquivo.disabled = true; // evita misturar dois arquivos durante o carregamento
 
   try {
     if (nome.endsWith('.epub')) {
@@ -21,5 +23,7 @@ inputArquivo.addEventListener('change', async function () {
   } catch (erro) {
     console.error(erro);
     leitor.textContent = 'Erro ao abrir o arquivo: ' + erro.message;
+  } finally {
+    inputArquivo.disabled = false;
   }
 });

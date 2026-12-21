@@ -15,11 +15,33 @@ async function abrirPdf(arquivo, leitor) {
     canvas.width = viewport.width;
     canvas.height = viewport.height;
     canvas.className = 'pagina-pdf';
-    leitor.appendChild(canvas);
+    const folha = document.createElement('div');
+    folha.className = 'folha-pdf';
+    const camada = document.createElement('div');
+    camada.className = 'textLayer';
+    folha.append(canvas, camada);
+    leitor.appendChild(folha);
 
     await pagina.render({
       canvasContext: canvas.getContext('2d'),
       viewport: viewport
     }).promise;
+
+    // texto selecionável por cima da imagem da página
+    camada.style.setProperty('--scale-factor', viewport.scale);
+    await pdfjsLib.renderTextLayer({
+      textContentSource: await pagina.getTextContent(),
+      container: camada,
+      viewport: viewport
+    }).promise;
+
+    // a camada acompanha o tamanho exibido do canvas (celular, rotação, janela)
+    new ResizeObserver(function () {
+      if (canvas.clientWidth) {
+        camada.style.setProperty('--scale-factor', viewport.scale * canvas.clientWidth / canvas.width);
+      }
+    }).observe(canvas);
   }
+
+  Grifos.abrir(leitor, 'pdf:' + arquivo.name);
 }

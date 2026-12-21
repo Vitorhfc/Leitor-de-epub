@@ -25,6 +25,10 @@ async function abrirEpub(arquivo, leitor) {
 
   if (capitulos.length === 0) throw new Error('EPUB sem capítulos');
 
+  // identifica o livro pelo identificador interno (sobrevive a renomear o arquivo)
+  const identificador = opf.getElementsByTagNameNS('*', 'identifier')[0];
+  const docId = 'epub:' + ((identificador && identificador.textContent.trim()) || arquivo.name);
+
   // 3) monta a tela: barra de navegação + área do texto
   leitor.innerHTML =
     '<div class="nav-epub">' +
@@ -68,6 +72,7 @@ async function abrirEpub(arquivo, leitor) {
     btnAnterior.disabled = indice === 0;
     btnProximo.disabled = indice === capitulos.length - 1;
     window.scrollTo(0, 0);
+    Grifos.abrir(areaCapitulo, docId, caminho, capitulos);
   }
 
   btnAnterior.onclick = function () { mostrar(atual - 1); };
