@@ -16,6 +16,8 @@
   --grifo: light-dark(rgb(236 190 40 / 0.42), rgb(218 172 48 / 0.36));
   --grifo-forte: light-dark(rgb(236 190 40 / 0.68), rgb(218 172 48 / 0.6));
   --grifo-solido: light-dark(#d4a919, #b88f26);
+  --grifo-pdf: rgb(255 213 40 / 0.45);
+  --grifo-pdf-forte: rgb(255 190 0 / 0.65);
   --selecao: light-dark(rgb(31 75 63 / 0.22), rgb(140 196 176 / 0.32));
 }
 

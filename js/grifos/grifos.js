@@ -141,6 +141,9 @@ const Grifos = (function () {
     botaoGrifar.hidden = !selecao;
     botaoRemover.hidden = !idTocado;
     barra.hidden = !selecao && !idTocado;
+    if (ctx) ctx.raiz.querySelectorAll('mark[data-grifo]').forEach(function (mark) {
+      mark.classList.toggle('ativo', mark.dataset.grifo === idTocado);
+    });
   }
 
   function botao(texto, acao) {
@@ -163,14 +166,21 @@ const Grifos = (function () {
       const trecho = document.createElement('q');
       trecho.textContent = g.texto.length > 90 ? g.texto.slice(0, 90) + '…' : g.texto;
       item.appendChild(trecho);
+      const acoes = document.createElement('div');
+      acoes.className = 'acoes';
       if (g.pendente) {
         item.className = 'pendente';
-        item.append(' (não localizado) ', botao('Reanexar à seleção', function () {
+        const situacao = document.createElement('span');
+        situacao.className = 'situacao';
+        situacao.textContent = 'Não localizado. Selecione o novo trecho e reanexe.';
+        item.appendChild(situacao);
+        acoes.append(botao('Reanexar à seleção', function () {
           if (selecao) grifar(g.id);
           else alert('Selecione antes o novo trecho no texto.');
         }));
       }
-      item.append(' ', botao('Excluir', function () { remover(g.id); }));
+      acoes.append(botao('Excluir', function () { remover(g.id); }));
+      item.appendChild(acoes);
       lista.appendChild(item);
     });
   }
@@ -178,6 +188,8 @@ const Grifos = (function () {
   function montarInterface() {
     barra = document.createElement('div');
     barra.className = 'barra-grifo';
+    barra.setAttribute('role', 'toolbar');
+    barra.setAttribute('aria-label', 'Ações de grifo');
     botaoGrifar = botao('Grifar', function () { grifar(); });
     botaoRemover = botao('Remover grifo', function () { remover(idTocado); });
     barra.append(botaoGrifar, botaoRemover);
@@ -185,6 +197,8 @@ const Grifos = (function () {
     painel = document.createElement('details');
     painel.className = 'painel-grifos';
     resumo = document.createElement('summary');
+    // abrir o painel não desfaz a seleção (necessário para reanexar)
+    resumo.addEventListener('pointerdown', function (e) { e.preventDefault(); });
     lista = document.createElement('ul');
     painel.append(resumo, lista);
     painel.hidden = true;

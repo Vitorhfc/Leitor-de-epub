@@ -10,12 +10,21 @@ mark.grifo {
 }
 
 mark.grifo:hover { background: var(--grifo-forte); }
+
+/* grifo tocado: traço inferior, sem deslocar o texto */
+mark.grifo.ativo {
+  background: var(--grifo-forte);
+  box-shadow: inset 0 -2px var(--grifo-solido);
+}
+
+/* grifos sobrepostos não escurecem em dobro */
+mark.grifo mark.grifo:not(.ativo) { background: transparent; }
 /* #endregion */
 
 /* #region Barra de seleção */
 .barra-grifo {
   position: fixed;
-  left: 50%;
+  left: calc((100% - var(--painel-lateral)) / 2);
   bottom: calc(var(--base-inferior) + env(safe-area-inset-bottom, 0px) + 4.25rem);
   transform: translateX(-50%);
   display: flex;
@@ -53,7 +62,7 @@ mark.grifo:hover { background: var(--grifo-forte); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   .barra-grifo { bottom: calc(var(--base-inferior) + env(safe-area-inset-bottom, 0px) + var(--e4)); }
 }
 /* #endregion */
@@ -131,9 +140,21 @@ mark.grifo:hover { background: var(--grifo-forte); }
 
 .painel-grifos .pendente { color: var(--destaque); }
 
+.painel-grifos .situacao {
+  display: block;
+  margin-top: var(--e2);
+  font: 600 var(--t-min) / 1.4 var(--sans);
+}
+
+.painel-grifos .acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  margin-top: var(--e2);
+}
+
 .painel-grifos li button {
   min-height: 2.75rem;
-  margin-top: var(--e2);
   padding: 0 var(--e3);
   border: 1px solid var(--linha);
   border-radius: var(--raio-fino);
@@ -165,5 +186,15 @@ mark.grifo:hover { background: var(--grifo-forte); }
 .folha-pdf .pagina-pdf { margin: 0; }
 .textLayer { position: absolute; top: 0; left: 0; overflow: hidden; line-height: 1; text-align: initial; }
 .textLayer span, .textLayer br { position: absolute; color: transparent; white-space: pre; transform-origin: 0 0; cursor: text; }
-.textLayer mark.grifo { color: transparent; background: rgba(255, 215, 0, 0.4); }
+.textLayer {
+  transform-origin: 0 0;
+  text-size-adjust: none;          /* o celular não pode ampliar o texto invisível */
+  -webkit-text-size-adjust: none;
+  forced-color-adjust: none;
+  mix-blend-mode: multiply;        /* a cor não encobre as letras da página */
+}
+/* a página do PDF é sempre clara, então o grifo não muda com o tema */
+.textLayer mark.grifo { color: transparent; background: var(--grifo-pdf); border-radius: 0; }
+.textLayer mark.grifo:hover, .textLayer mark.grifo.ativo { background: var(--grifo-pdf-forte); }
+.textLayer mark.grifo mark.grifo:not(.ativo) { background: transparent; }
 /* #endregion */
