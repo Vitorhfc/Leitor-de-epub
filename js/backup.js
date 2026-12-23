@@ -9,7 +9,12 @@ const Backup = (function () {
   document.body.appendChild(janela);
   let ocupado = false;
   janela.addEventListener('cancel', function (e) { if (ocupado) e.preventDefault(); });
-  janela.addEventListener('close', function () { if (!ocupado) inputArquivo.disabled = false; });
+  janela.addEventListener('close', function () {
+    if (ocupado) return;
+    inputArquivo.disabled = false;
+    // painel aberto só para o backup e nada foi carregado: fecha a aba
+    if (document.documentElement.hasAttribute('data-painel') && document.body.dataset.estado === 'inicio') Mesa.desistir();
+  });
 
   // Uma só janela para todos os estados. Sem botões = operação em andamento.
   function mostrar(titulo, linhas, botoes) {

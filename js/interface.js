@@ -210,10 +210,7 @@ const Interface = (function () {
       encerrar();
       if (entrada.disabled || !e.dataTransfer.files.length) return;
 
-      const transferencia = new DataTransfer();
-      transferencia.items.add(e.dataTransfer.files[0]);
-      entrada.files = transferencia.files;
-      entrada.dispatchEvent(new Event('change'));
+      Mesa.abrir(e.dataTransfer.files);
     });
   }
   //#endregion
@@ -249,6 +246,13 @@ const Interface = (function () {
         alternarAjustes(false);
         botaoAjustes.focus();
       }
+    });
+
+    // tema e tamanho mudados em outro painel valem para todos
+    window.addEventListener('storage', function (e) {
+      if (e.key !== CHAVE_PREFERENCIAS) return;
+      carregarPreferencias();
+      aplicarPreferencias();
     });
 
     window.addEventListener('scroll', agendarProgresso, { passive: true });

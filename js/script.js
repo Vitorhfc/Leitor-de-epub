@@ -10,13 +10,10 @@ const FORMATOS = [
 let arquivoAberto = null; // o File original, para a exportação
 
 inputArquivo.addEventListener('change', function () {
-  const arquivo = inputArquivo.files[0];
-  if (!arquivo) return;
-  if (arquivo.name.toLowerCase().endsWith('.leitor')) {
-    inputArquivo.value = '';
-    return Backup.importar(arquivo);
-  }
-  abrirArquivo(arquivo);
+  if (!inputArquivo.files.length) return;
+  const arquivos = Array.from(inputArquivo.files);
+  inputArquivo.value = ''; // permite escolher o mesmo arquivo de novo
+  Mesa.abrir(arquivos);
 });
 
 // Retorna true se o documento abriu
@@ -48,6 +45,7 @@ async function abrirArquivo(arquivo) {
     inputArquivo.disabled = false;
     Interface.pronto();
     arquivoAberto = arquivo;
+    if (document.documentElement.hasAttribute('data-painel')) Mesa.aberto(arquivo.name);
     return true;
   } catch (erro) {
     console.error(erro);

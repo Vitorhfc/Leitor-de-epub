@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Leitor</title>
   <script>
+    if (location.hash === '#painel' && window.parent !== window) document.documentElement.setAttribute('data-painel', '');
     try {
       var preferencias = JSON.parse(localStorage.getItem('leitor:preferencias:v1'));
       if (preferencias && preferencias.tema && preferencias.tema !== 'auto') {
@@ -20,10 +21,12 @@
   <link rel="stylesheet" href="css/inicio.css">
   <link rel="stylesheet" href="css/leitura.css">
   <link rel="stylesheet" href="css/grifos.css">
+  <link rel="stylesheet" href="css/botoes.css">
+  <link rel="stylesheet" href="css/mesa.css">
 </head>
 <body data-estado="inicio">
 
-  <input type="file" id="arquivo" hidden>
+  <input type="file" id="arquivo" multiple hidden>
 
   <!-- #region Cabeçalho -->
   <header class="cabecalho">
@@ -97,8 +100,8 @@
 
       <div class="folha-entrada">
         <p class="aviso" id="aviso" role="alert" hidden></p>
-        <button type="button" class="acao-principal" data-abrir>Escolher arquivo</button>
-        <p class="folha-dica">Livro ou backup (.leitor). Você também pode soltar o arquivo nesta janela.</p>
+        <button type="button" class="acao-principal" data-abrir>Escolher arquivos</button>
+        <p class="folha-dica">Livro ou backup (.leitor). Você pode escolher ou soltar vários de uma vez.</p>
 
         <dl class="formatos">
           <div class="formato">
@@ -141,5 +144,6 @@
 
   <script src="js/script.js"></script>
   <script src="js/backup.js"></script>
+  <script src="js/mesa.js"></script>
 </body>
 </html>
