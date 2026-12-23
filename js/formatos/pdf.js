@@ -3,7 +3,7 @@ async function abrirPdf(arquivo, leitor) {
     'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
   const dados = await arquivo.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data: dados }).promise;
+  const pdf = await pdfjsLib.getDocument({ data: dados, isEvalSupported: false }).promise;
 
   leitor.innerHTML = '';
 

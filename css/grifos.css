@@ -235,3 +235,11 @@ body[data-estado="inicio"] #estudo { display: none; }
 @media (max-width: 24rem) { .documento-formato { display: none; } }
 /* #endregion */
 .painel-grifos textarea + small { display: block; margin-bottom: var(--e2); }
+
+/* Exportar e importar */
+body[data-estado="inicio"] .acao-exportar, body[data-carregando] .acao-exportar { display: none; }
+.importar { margin-top: var(--e3); border-color: var(--linha); }
+.backup { max-height: 85dvh; overflow-y: auto; overflow-wrap: anywhere; }
+.backup h2 { font: 500 1.375rem / 1.2 var(--serifa); margin-bottom: var(--e3); }
+.backup p { margin-bottom: var(--e1); }
+.backup .acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--e2); margin-top: var(--e4); }

@@ -50,7 +50,8 @@ async function abrirEpub(arquivo, leitor) {
     const html = await zip.file(caminho).async('text');
     const doc = new DOMParser().parseFromString(html, 'text/html');
 
-    doc.querySelectorAll('script, style, link').forEach(function (e) { e.remove(); });
+    doc.querySelectorAll('style, link').forEach(function (e) { e.remove(); });
+    limparHtml(doc);
 
     // imagens vêm de dentro do zip: troca o caminho por um link temporário
     const imagens = doc.querySelectorAll('img, image');

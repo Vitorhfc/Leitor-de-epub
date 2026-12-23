@@ -7,9 +7,21 @@ const FORMATOS = [
   { chave: 'markdown', rotulo: 'Markdown', extensoes: ['.md', '.markdown'], abrir: abrirMarkdown }
 ];
 
-inputArquivo.addEventListener('change', async function () {
+let arquivoAberto = null; // o File original, para a exportação
+
+inputArquivo.addEventListener('change', function () {
   const arquivo = inputArquivo.files[0];
   if (!arquivo) return;
+  if (arquivo.name.toLowerCase().endsWith('.leitor')) {
+    inputArquivo.value = '';
+    return Backup.importar(arquivo);
+  }
+  abrirArquivo(arquivo);
+});
+
+// Retorna true se o documento abriu
+async function abrirArquivo(arquivo) {
+  arquivoAberto = null;
 
   const nome = arquivo.name.toLowerCase();
   const formato = FORMATOS.find(function (f) {
@@ -35,9 +47,12 @@ inputArquivo.addEventListener('change', async function () {
     }
     inputArquivo.disabled = false;
     Interface.pronto();
+    arquivoAberto = arquivo;
+    return true;
   } catch (erro) {
     console.error(erro);
     inputArquivo.disabled = false;
     Interface.erro('Não foi possível abrir o arquivo: ' + erro.message);
+    return false;
   }
-});
+}

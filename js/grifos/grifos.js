@@ -501,5 +501,9 @@ const Grifos = (function () {
   }
 
   montarInterface();
-  return { abrir: abrir, fechar: fechar, conferir: conferir };
+  return {
+    abrir: abrir, fechar: fechar, conferir: conferir,
+    docId: function () { return ctx && ctx.docId; },
+    temRascunho: function (docId) { return Object.keys(rascunhos).some(function (k) { return k.startsWith(docId + '|'); }); }
+  };
 })();
