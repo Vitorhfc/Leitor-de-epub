@@ -29,7 +29,7 @@ async function abrirArquivo(arquivo) {
   });
 
   if (!formato) {
-    Interface.erro('Formato não suportado. Escolha um arquivo EPUB, PDF ou Markdown.');
+    Interface.erro('Formato não suportado. Escolha um arquivo EPUB, PDF, Markdown ou um backup .leitor.');
     return;
   }
 

@@ -23,8 +23,7 @@
 </head>
 <body data-estado="inicio">
 
-  <input type="file" id="arquivo" accept=".epub,.pdf,.md,.markdown" hidden>
-  <input type="file" id="arquivo-backup" accept=".leitor" hidden>
+  <input type="file" id="arquivo" hidden>
 
   <!-- #region Cabeçalho -->
   <header class="cabecalho">
@@ -99,8 +98,7 @@
       <div class="folha-entrada">
         <p class="aviso" id="aviso" role="alert" hidden></p>
         <button type="button" class="acao-principal" data-abrir>Escolher arquivo</button>
-        <p class="folha-dica">Ou solte um arquivo nesta janela.</p>
-        <button type="button" class="acao importar" data-importar>Importar backup (.leitor)</button>
+        <p class="folha-dica">Livro ou backup (.leitor). Você também pode soltar o arquivo nesta janela.</p>
 
         <dl class="formatos">
           <div class="formato">

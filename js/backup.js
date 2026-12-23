@@ -4,7 +4,6 @@ const Backup = (function () {
   const TIPOS = ['grifos', 'sublinhados', 'notas', 'caderno'];
   const NOMES = { grifos: 'Grifos', sublinhados: 'Sublinhados', notas: 'Notas vinculadas', caderno: 'Notas do caderno' };
   const MB = 1024 * 1024, MAX_PACOTE = 300 * MB, MAX_JSON = 10 * MB;
-  const entrada = document.getElementById('arquivo-backup');
   const janela = document.createElement('dialog');
   janela.className = 'editor-nota backup';
   document.body.appendChild(janela);
@@ -309,11 +308,5 @@ const Backup = (function () {
   //#endregion
 
   document.querySelector('[data-exportar]').addEventListener('click', exportar);
-  document.querySelector('[data-importar]').addEventListener('click', function () { entrada.click(); });
-  entrada.addEventListener('change', function () {
-    const pacote = entrada.files[0];
-    entrada.value = '';
-    if (pacote) importar(pacote);
-  });
   return { importar: importar };
 })();
