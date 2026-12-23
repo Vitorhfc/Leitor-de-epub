@@ -178,7 +178,13 @@ mark.marcacao[data-s] { text-decoration: underline solid var(--s); text-decorati
 .folha-pdf { position: relative; width: fit-content; max-width: 100%; margin: 0 auto 12px; }
 .folha-pdf .pagina-pdf { margin: 0; }
 .textLayer { position: absolute; top: 0; left: 0; overflow: hidden; line-height: 1; text-align: initial; }
-.textLayer span, .textLayer br { position: absolute; color: transparent; white-space: pre; transform-origin: 0 0; cursor: text; }
+.textLayer span, .textLayer br { position: absolute; z-index: 1; color: transparent; white-space: pre; transform-origin: 0 0; cursor: text; }
+/* segura a seleção nos espaços vazios (ver formatos/pdf.js) */
+.textLayer .fim-selecao { position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; -webkit-user-select: none; user-select: none; }
+.textLayer.selecionando .fim-selecao { top: 0; }
+/* só o texto é selecionável: soltar fora da página não joga a seleção para o começo */
+body[data-formato="pdf"] .leitor { -webkit-user-select: none; user-select: none; }
+body[data-formato="pdf"] .textLayer { -webkit-user-select: text; user-select: text; }
 .textLayer {
   transform-origin: 0 0;
   text-size-adjust: none;          /* o celular não pode ampliar o texto invisível */

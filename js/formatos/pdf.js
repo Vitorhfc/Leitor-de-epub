@@ -37,6 +37,10 @@ async function abrirPdf(arquivo, leitor) {
 
     compensarFonteMinima(camada);
 
+    const fimSelecao = document.createElement('div'); // ver "Seleção", no fim do arquivo
+    fimSelecao.className = 'fim-selecao';
+    camada.appendChild(fimSelecao);
+
     // a camada acompanha o tamanho exibido do canvas (celular, rotação, janela)
     new ResizeObserver(function () {
       if (canvas.clientWidth) {
@@ -66,3 +70,54 @@ function compensarFonteMinima(camada) {
     span.style.transform += ' scale(' + 1 / minimo + ')';
   });
 }
+
+//#region Seleção
+// Os trechos da camada de texto são soltos na página. Sem ajuda, arrastar por uma
+// margem ou espaço vazio faz a seleção saltar e pegar muito mais do que o desejado.
+// Um elemento invisível acompanha a ponta da seleção e cobre os vazios
+// (mesma técnica do visualizador oficial do PDF.js).
+(function () {
+  let anterior = null;
+
+  function soltar(camada) {
+    camada.classList.remove('selecionando');
+    camada.appendChild(camada.querySelector(':scope > .fim-selecao'));
+  }
+
+  function soltarTodas() {
+    document.querySelectorAll('.textLayer.selecionando').forEach(soltar);
+  }
+
+  document.addEventListener('pointerup', soltarTodas);
+
+  document.addEventListener('selectionchange', function () {
+    const selecao = window.getSelection();
+    if (!selecao.rangeCount) return soltarTodas();
+    const faixa = selecao.getRangeAt(0);
+
+    document.querySelectorAll('.textLayer').forEach(function (camada) {
+      if (faixa.intersectsNode(camada)) camada.classList.add('selecionando');
+      else if (camada.classList.contains('selecionando')) soltar(camada);
+    });
+
+    if (CSS.supports('-moz-user-select', 'none')) return; // o Firefox não precisa mover
+
+    // qual ponta está sendo arrastada: a do início ou a do fim?
+    const noInicio = anterior &&
+      (faixa.compareBoundaryPoints(Range.END_TO_END, anterior) === 0 ||
+       faixa.compareBoundaryPoints(Range.START_TO_END, anterior) === 0);
+    anterior = faixa.cloneRange();
+
+    let no = noInicio ? faixa.startContainer : faixa.endContainer;
+    if (!noInicio && faixa.endOffset === 0) { // termina antes do nó: a ponta real é o anterior
+      while (no && !no.previousSibling) no = no.parentNode;
+      no = no && no.previousSibling;
+    }
+    const elemento = no && (no.nodeType === Node.ELEMENT_NODE ? no : no.parentElement);
+    const camada = elemento && elemento.closest('.textLayer');
+    if (!camada || camada === no) return;
+    while (no.parentNode !== camada) no = no.parentNode; // sobe de dentro de um grifo até o trecho
+    camada.insertBefore(camada.querySelector(':scope > .fim-selecao'), noInicio ? no : no.nextSibling);
+  });
+})();
+//#endregion
