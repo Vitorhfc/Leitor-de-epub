@@ -1,0 +1,47 @@
+:root {
+  --titulo: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  --leitura: "Atkinson Hyperlegible", Verdana, sans-serif;
+  --e1: 8px; --e2: 16px; --e3: 24px; --e4: 40px; --e5: 64px;
+  color-scheme: dark;
+}
+body[data-tema="mapa"] { --fundo:#241634; --superficie:#3a2250; --destaque:#f06fae; --texto:#f6ecff; }
+body[data-tema="conteudo"] { --fundo:#12132a; --superficie:#253253; --destaque:#ec5a6e; --apoio:#f29a4a; --texto:#f2f3f8; }
+body[data-tema="referencias"] { --fundo:#0d0c0c; --superficie:#191716; --destaque:#ff6b2c; --texto:#f4efea; }
+
+* { box-sizing: border-box; }
+body { margin:0; background:var(--fundo); color:var(--texto); font:1rem/1.6 var(--leitura); }
+h1, h2 { font-family:var(--titulo); font-weight:800; line-height:1.05; margin:0 0 var(--e2); }
+h1 { font-size:clamp(2.4rem, 7vw, 4.5rem); }
+h2 { font-size:1.563rem; }
+p { margin:0 0 var(--e2); max-width:65ch; }
+a { color:inherit; }
+[hidden] { display:none !important; }
+:focus-visible { outline:3px solid var(--destaque); outline-offset:3px; }
+.pular { position:absolute; left:-999px; }
+.pular:focus { left:var(--e2); top:var(--e2); z-index:20; background:var(--superficie); padding:var(--e1); }
+
+.barra { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--e2); padding:var(--e2) var(--e3); }
+.barra strong { font-family:var(--titulo); font-size:1.25rem; }
+.barra nav { display:flex; flex-wrap:wrap; gap:var(--e3); }
+.barra a { text-decoration:none; border-bottom:3px solid transparent; }
+.barra a[aria-current="page"] { border-color:var(--destaque); }
+
+/* Para usar a arte: troque none por url("../img/arte-....svg") */
+[data-tela="mapa"] { --arte:none; }
+[data-tela="conteudo"] { --arte:none; }
+[data-tela="referencias"] { --arte:none; }
+.abertura { min-height:320px; display:flex; flex-direction:column; justify-content:flex-end;
+  padding:var(--e4) max(var(--e3), calc((100% - 1140px) / 2));
+  background:var(--arte) center / cover no-repeat, var(--superficie);
+  border-bottom:6px solid var(--destaque); }
+.abertura p { margin:0; font-size:1.25rem; }
+
+.grade { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:var(--e3);
+  max-width:1188px; margin:0 auto; padding:var(--e5) var(--e3); }
+@media (max-width:760px) {
+  .grade { grid-template-columns:minmax(0, 1fr); padding:var(--e4) var(--e2); }
+  .grade > * { grid-column:auto !important; grid-row:auto !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+}
