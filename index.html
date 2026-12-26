@@ -2,147 +2,148 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Leitor de EPUB que roda inteiro no navegador, sem servidor e sem cadastro.">
-  <title>Leitor de EPUB</title>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Leitor</title>
+  <script>
+    if (location.hash === '#painel' && window.parent !== window) document.documentElement.setAttribute('data-painel', '');
+    try {
+      var preferencias = JSON.parse(localStorage.getItem('leitor:preferencias:v1'));
+      if (preferencias && preferencias.tema && preferencias.tema !== 'auto') {
+        document.documentElement.dataset.tema = preferencias.tema;
+      }
+    } catch (erro) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/inicio.css">
+  <link rel="stylesheet" href="css/leitura.css">
+  <link rel="stylesheet" href="css/grifos.css">
+  <link rel="stylesheet" href="css/botoes.css">
+  <link rel="stylesheet" href="css/mesa.css">
 </head>
-<body>
-  <div id="app">
+<body data-estado="inicio">
 
-    <!-- Biblioteca: tela inicial -->
-    <section id="view-library">
-      <div class="library-inner">
-        <div class="brand">
-          <span class="brand-mark">§</span>
-          <span class="brand-name">Leitor de EPUB</span>
-        </div>
+  <input type="file" id="arquivo" multiple hidden>
 
-        <div class="dropzone" id="dropzone" role="button" tabindex="0">
-          <div class="dropzone-icon">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-            </svg>
-          </div>
-          <div class="dropzone-title">Solte um arquivo .epub aqui</div>
-          <div class="dropzone-sub">ou clique para escolher no seu computador</div>
-        </div>
-        <p class="hint">
-          Arquivos .epub sem proteção DRM. A cor da tela e o ponto de leitura ficam salvos neste navegador.
-        </p>
+  <!-- #region Cabeçalho -->
+  <header class="cabecalho">
+    <button type="button" class="icone" id="fechar" aria-label="Fechar documento e voltar ao início">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
 
-        <div id="library-section" hidden>
-          <div class="library-section-title">Continuar lendo</div>
-          <div class="spine-row" id="library-list"></div>
-        </div>
-      </div>
+    <p class="marca">Leitor</p>
 
-      <input type="file" id="file-input" accept=".epub,application/epub+zip" hidden>
-    </section>
+    <p class="documento">
+      <span class="documento-nome" id="documento-nome"></span>
+      <span class="documento-formato" id="documento-formato" role="status"></span>
+    </p>
 
-    <!-- Leitor -->
-    <section id="view-reader" hidden>
-      <div class="topbar">
-        <button class="icon-btn" id="back-to-library" aria-label="Voltar à biblioteca">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-
-        <div class="reader-title" id="reader-title"></div>
-
-        <button class="icon-btn" id="open-toc" aria-label="Sumário">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="4" y1="6" x2="20" y2="6"/>
-            <line x1="4" y1="12" x2="20" y2="12"/>
-            <line x1="4" y1="18" x2="14" y2="18"/>
-          </svg>
-        </button>
-        <button class="icon-btn icon-btn-text" id="open-settings" aria-label="Aparência">Aa</button>
-      </div>
-
-      <div class="viewport-wrap">
-        <div id="book-host"></div>
-
-        <div class="tap-chevron left">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 18l-6-6 6-6"/></svg>
-        </div>
-        <div class="tap-chevron right">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 6l6 6-6 6"/></svg>
-        </div>
-      </div>
-
-      <div class="statusbar">
-        <div class="status-row">
-          <span id="status-chapter"></span>
-          <span id="status-page"></span>
-        </div>
-        <div class="progress-track"><span id="status-progress-fill"></span></div>
-      </div>
-    </section>
-
-    <div class="panel-backdrop" id="backdrop"></div>
-
-    <!-- Painel: aparência -->
-    <aside class="panel" id="panel-settings">
-      <h3>Aparência</h3>
-
-      <div class="theme-row">
-        <button class="theme-swatch paper" data-theme="paper">Papel</button>
-        <button class="theme-swatch sepia" data-theme="sepia">Sépia</button>
-        <button class="theme-swatch night" data-theme="night">Noite</button>
-      </div>
-
-      <div class="field-row">
-        <span class="field-label">Tamanho do texto</span>
-        <div class="stepper">
-          <button id="font-dec" aria-label="Diminuir fonte">A−</button>
-          <span id="font-size-label">100%</span>
-          <button id="font-inc" aria-label="Aumentar fonte">A+</button>
-        </div>
-      </div>
-
-      <div class="field-row stacked">
-        <span class="field-label">Fonte</span>
-        <div class="font-toggle">
-          <button data-font="serif">Serifada</button>
-          <button data-font="sans">Sem serifa</button>
-        </div>
-      </div>
-
-      <div class="field-row stacked">
-        <span class="field-label">Modo de leitura</span>
-        <div class="font-toggle">
-          <button data-mode="paged">Páginas</button>
-          <button data-mode="scroll">Rolagem</button>
-        </div>
-      </div>
-
-      <div class="field-row stacked effect-row">
-        <span class="field-label">Efeito ao virar a página</span>
-        <div class="font-toggle">
-          <button data-effect="slide">Deslizar</button>
-          <button data-effect="flip">Virar</button>
-          <button data-effect="fade">Fade</button>
-          <button data-effect="none">Nenhum</button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Painel: sumário -->
-    <aside class="panel" id="panel-toc">
-      <h3>Sumário</h3>
-      <div id="toc-list"></div>
-    </aside>
-
-    <div id="toast"></div>
-    <div id="loading-overlay" hidden>
-      <div class="spinner"></div>
-      <span class="loading-text">Abrindo livro…</span>
+    <div class="ferramentas">
+      <button type="button" class="icone" id="estudo" aria-expanded="false" aria-label="Estudo: marcações, notas e caderno">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12v16H6zM9 9h6M9 13h6"/></svg>
+      </button>
+      <button type="button" class="acao acao-exportar" data-exportar aria-label="Exportar livro" title="Exportar livro">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m-4-4l4 4 4-4M5 20h14"/></svg>
+        <span class="rotulo">Exportar livro</span>
+      </button>
+      <button type="button" class="acao acao-abrir" data-abrir aria-label="Abrir outro arquivo">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="rotulo">Abrir outro</span>
+      </button>
+      <button type="button" class="icone icone-texto" id="ajustes-botao" aria-expanded="false" aria-controls="ajustes" aria-label="Aparência e tamanho">Aa</button>
     </div>
-  </div>
 
-  <script src="script.js"></script>
+    <div class="ajustes" id="ajustes" role="group" aria-label="Ajustes de leitura">
+      <section class="ajuste">
+        <h2 class="ajuste-titulo">Tema</h2>
+        <div class="segmentos" role="group" aria-label="Tema">
+          <button type="button" data-tema="auto" aria-pressed="true">Automático</button>
+          <button type="button" data-tema="claro" aria-pressed="false">Claro</button>
+          <button type="button" data-tema="escuro" aria-pressed="false">Escuro</button>
+        </div>
+      </section>
+
+      <section class="ajuste" data-para="texto">
+        <h2 class="ajuste-titulo">Tamanho do texto</h2>
+        <div class="passos">
+          <button type="button" data-ajuste="texto" data-passo="-1" aria-label="Diminuir texto">A−</button>
+          <output data-valor="texto" aria-live="polite"></output>
+          <button type="button" data-ajuste="texto" data-passo="1" aria-label="Aumentar texto">A+</button>
+        </div>
+      </section>
+
+      <section class="ajuste" data-para="pdf">
+        <h2 class="ajuste-titulo">Ampliação da página</h2>
+        <div class="passos">
+          <button type="button" data-ajuste="zoom" data-passo="-1" aria-label="Reduzir página">−</button>
+          <output data-valor="zoom" aria-live="polite"></output>
+          <button type="button" data-ajuste="zoom" data-passo="1" aria-label="Ampliar página">+</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="progresso" id="progresso" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+  </header>
+  <!-- #endregion -->
+
+  <main>
+    <!-- #region Início -->
+    <section class="inicio" aria-labelledby="inicio-titulo">
+      <div class="inicio-texto">
+        <h1 class="inicio-titulo" id="inicio-titulo">Leia, grife e volte depois.</h1>
+        <p class="inicio-lide">Abra um EPUB, PDF ou Markdown. Os grifos ficam salvos neste navegador e reaparecem quando você abrir o mesmo arquivo de novo.</p>
+        <p class="inicio-nota">O arquivo é lido no seu navegador e não é enviado a nenhum servidor.</p>
+      </div>
+
+      <div class="folha-entrada">
+        <p class="aviso" id="aviso" role="alert" hidden></p>
+        <button type="button" class="acao-principal" data-abrir>Escolher arquivos</button>
+        <p class="folha-dica">Livro ou backup (.leitor). Você pode escolher ou soltar vários de uma vez.</p>
+
+        <dl class="formatos">
+          <div class="formato">
+            <dt>EPUB</dt>
+            <dd>Livros. Navegue por capítulos e ajuste o tamanho do texto.</dd>
+          </div>
+          <div class="formato">
+            <dt>PDF</dt>
+            <dd>Documentos com páginas fixas. Amplie a página e selecione o texto.</dd>
+          </div>
+          <div class="formato">
+            <dt>Markdown</dt>
+            <dd>Notas e textos, com títulos, listas, tabelas e código.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+    <!-- #endregion -->
+
+    <article id="leitor" class="leitor" tabindex="-1" aria-label="Documento aberto"></article>
+  </main>
+
+  <!-- Bibliotecas (precisa de internet) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+
+  <!-- Grifos -->
+  <script src="js/grifos/ancora.js"></script>
+  <script src="js/grifos/armazenamento.js"></script>
+  <script src="js/grifos/grifos.js"></script>
+
+  <!-- Interface -->
+  <script src="js/interface.js"></script>
+
+  <!-- Um arquivo por formato -->
+  <script src="js/formatos/epub.js"></script>
+  <script src="js/formatos/pdf.js"></script>
+  <script src="js/formatos/markdown.js"></script>
+
+  <script src="js/script.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/mesa.js"></script>
 </body>
 </html>

@@ -1,0 +1,92 @@
+/* #region Cores */
+:root {
+  color-scheme: light dark;
+
+  --papel: light-dark(#ebebe3, #121816);
+  --superficie: light-dark(#f5f5ef, #1a2220);
+  --tinta: light-dark(#1b2420, #e4e6de);
+  --tinta-suave: light-dark(#4f5a54, #a3ada6);
+  --linha: light-dark(#c4c7bb, #2d3833);
+
+  --principal: light-dark(#1f4b3f, #8cc4b0);
+  --principal-viva: light-dark(#17382f, #a9d6c5);
+  --sobre-principal: light-dark(#f5f5ef, #0e1411);
+  --destaque: light-dark(#8c2f39, #e09aa2);
+
+  --grifo: light-dark(rgb(236 190 40 / 0.42), rgb(218 172 48 / 0.36));
+  --grifo-forte: light-dark(rgb(236 190 40 / 0.68), rgb(218 172 48 / 0.6));
+  --grifo-solido: light-dark(#d4a919, #b88f26);
+  --grifo-pdf: rgb(255 213 40 / 0.45);
+  --grifo-pdf-forte: rgb(255 190 0 / 0.65);
+  --g-amarelo: #f2c230;
+  --s-amarelo: light-dark(#8a6d00, #e0b84a);
+  --g-verde: #6cc98a;
+  --s-verde: light-dark(#23744a, #7fd1a0);
+  --g-azul: #6fadee;
+  --s-azul: light-dark(#2b64a8, #86b9f0);
+  --g-rosa: #ef85b4;
+  --s-rosa: light-dark(#b0356c, #f095bd);
+  --g-laranja: #f59a45;
+  --s-laranja: light-dark(#a84f10, #f0a060);
+  --selecao: light-dark(rgb(31 75 63 / 0.22), rgb(140 196 176 / 0.32));
+}
+
+:root[data-tema="claro"] { color-scheme: light; }
+:root[data-tema="escuro"] { color-scheme: dark; }
+/* #endregion */
+
+/* #region Tipografia */
+:root {
+  --serifa: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --t-min: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --t-ui: clamp(0.9375rem, 0.92rem + 0.1vw, 1rem);
+  --t-leitura: clamp(1.125rem, 1.04rem + 0.38vw, 1.3125rem);
+  --t-display: clamp(2.75rem, 1.2rem + 6.5vw, 6.75rem);
+}
+/* #endregion */
+
+/* #region Espaço e geometria */
+:root {
+  --e1: 0.25rem;
+  --e2: 0.5rem;
+  --e3: 0.75rem;
+  --e4: 1rem;
+  --e5: 1.5rem;
+  --e6: 2.5rem;
+  --e7: 4rem;
+  --e8: 6rem;
+
+  --raio-fino: 2px;
+  --raio: 4px;
+
+  --margem: clamp(1rem, 0.4rem + 3vw, 3rem);
+  --margem-esq: max(var(--margem), env(safe-area-inset-left, 0px));
+  --margem-dir: max(var(--margem), env(safe-area-inset-right, 0px));
+  --h-cab: calc(3.25rem + env(safe-area-inset-top, 0px));
+  --h-pager: 3.5rem;
+  --base-inferior: 0rem;
+  --painel-lateral: 0rem;
+}
+
+body[data-formato="epub"] { --base-inferior: var(--h-pager); }
+/* #endregion */
+
+/* #region Movimento */
+:root {
+  --d-1: 140ms;
+  --d-2: 220ms;
+  --d-3: 360ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-1: 1ms;
+    --d-2: 1ms;
+    --d-3: 1ms;
+  }
+}
+/* #endregion */

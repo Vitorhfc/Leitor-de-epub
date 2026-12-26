@@ -1,0 +1,103 @@
+/* #region Composição */
+.inicio {
+  display: grid;
+  gap: var(--e7) clamp(2rem, 7vw, 8rem);
+  align-content: center;
+  min-height: 100dvh;
+  max-width: 112rem;
+  margin-inline: auto;
+  padding: calc(var(--h-cab) + var(--e6)) var(--margem-dir) var(--e7) var(--margem-esq);
+}
+
+body[data-estado="leitura"] .inicio { display: none; }
+
+@media (min-width: 60rem) {
+  .inicio {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    align-items: end;
+  }
+}
+/* #endregion */
+
+/* #region Texto de abertura */
+.inicio-titulo {
+  max-width: 12ch;
+  font: 300 var(--t-display) / 0.98 var(--serifa);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.inicio-lide {
+  max-width: 34ch;
+  margin-top: var(--e5);
+  font: 400 clamp(1.125rem, 1rem + 0.5vw, 1.375rem) / 1.5 var(--serifa);
+}
+
+.inicio-nota {
+  max-width: 44ch;
+  margin-top: var(--e4);
+  color: var(--tinta-suave);
+  font-size: var(--t-min);
+}
+/* #endregion */
+
+/* #region Folha de importação */
+.folha-entrada {
+  --marca: 1.25rem;
+  --traco: var(--tinta-suave);
+
+  position: relative;
+  padding: var(--e5);
+  background: var(--superficie);
+}
+
+.folha-entrada::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--traco), var(--traco)) top left / var(--marca) 1px no-repeat,
+    linear-gradient(var(--traco), var(--traco)) top left / 1px var(--marca) no-repeat,
+    linear-gradient(var(--traco), var(--traco)) top right / var(--marca) 1px no-repeat,
+    linear-gradient(var(--traco), var(--traco)) top right / 1px var(--marca) no-repeat,
+    linear-gradient(var(--traco), var(--traco)) bottom left / var(--marca) 1px no-repeat,
+    linear-gradient(var(--traco), var(--traco)) bottom left / 1px var(--marca) no-repeat,
+    linear-gradient(var(--traco), var(--traco)) bottom right / var(--marca) 1px no-repeat,
+    linear-gradient(var(--traco), var(--traco)) bottom right / 1px var(--marca) no-repeat;
+}
+
+.aviso {
+  margin-bottom: var(--e4);
+  padding: var(--e3) var(--e4);
+  border-inline-start: 3px solid var(--destaque);
+  background: var(--papel);
+  font-size: var(--t-ui);
+}
+
+.folha-dica {
+  margin-top: var(--e3);
+  color: var(--tinta-suave);
+  font-size: var(--t-min);
+}
+
+.formatos {
+  margin-top: var(--e5);
+  border-top: 1px solid var(--linha);
+}
+
+.formato {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 6rem) 1fr;
+  gap: var(--e3);
+  padding: var(--e3) 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.formato dt { font: 600 var(--t-min) / 1.5 var(--sans); }
+
+.formato dd {
+  color: var(--tinta-suave);
+  font: 400 1rem / 1.4 var(--serifa);
+}
+/* #endregion */
