@@ -1,149 +1,43 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Leitor</title>
-  <script>
-    if (location.hash === '#painel' && window.parent !== window) document.documentElement.setAttribute('data-painel', '');
-    try {
-      var preferencias = JSON.parse(localStorage.getItem('leitor:preferencias:v1'));
-      if (preferencias && preferencias.tema && preferencias.tema !== 'auto') {
-        document.documentElement.dataset.tema = preferencias.tema;
-      }
-    } catch (erro) {}
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&display=swap">
-  <link rel="stylesheet" href="css/tokens.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plano de Estudos</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@800&display=swap">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/inicio.css">
-  <link rel="stylesheet" href="css/leitura.css">
-  <link rel="stylesheet" href="css/grifos.css">
-  <link rel="stylesheet" href="css/botoes.css">
-  <link rel="stylesheet" href="css/mesa.css">
+  <link rel="stylesheet" href="css/componentes.css">
 </head>
-<body data-estado="inicio">
-
-  <input type="file" id="arquivo" multiple hidden>
-
-  <!-- #region Cabeçalho -->
-  <header class="cabecalho">
-    <button type="button" class="icone" id="fechar" aria-label="Fechar documento e voltar ao início">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
-
-    <p class="marca">Leitor</p>
-
-    <p class="documento">
-      <span class="documento-nome" id="documento-nome"></span>
-      <span class="documento-formato" id="documento-formato" role="status"></span>
-    </p>
-
-    <div class="ferramentas">
-      <button type="button" class="icone" id="estudo" aria-expanded="false" aria-label="Estudo: marcações, notas e caderno">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12v16H6zM9 9h6M9 13h6"/></svg>
-      </button>
-      <button type="button" class="acao acao-exportar" data-exportar aria-label="Exportar livro" title="Exportar livro">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m-4-4l4 4 4-4M5 20h14"/></svg>
-        <span class="rotulo">Exportar livro</span>
-      </button>
-      <button type="button" class="acao acao-abrir" data-abrir aria-label="Abrir outro arquivo">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
-        <span class="rotulo">Abrir outro</span>
-      </button>
-      <button type="button" class="icone icone-texto" id="ajustes-botao" aria-expanded="false" aria-controls="ajustes" aria-label="Aparência e tamanho">Aa</button>
-    </div>
-
-    <div class="ajustes" id="ajustes" role="group" aria-label="Ajustes de leitura">
-      <section class="ajuste">
-        <h2 class="ajuste-titulo">Tema</h2>
-        <div class="segmentos" role="group" aria-label="Tema">
-          <button type="button" data-tema="auto" aria-pressed="true">Automático</button>
-          <button type="button" data-tema="claro" aria-pressed="false">Claro</button>
-          <button type="button" data-tema="escuro" aria-pressed="false">Escuro</button>
-        </div>
-      </section>
-
-      <section class="ajuste" data-para="texto">
-        <h2 class="ajuste-titulo">Tamanho do texto</h2>
-        <div class="passos">
-          <button type="button" data-ajuste="texto" data-passo="-1" aria-label="Diminuir texto">A−</button>
-          <output data-valor="texto" aria-live="polite"></output>
-          <button type="button" data-ajuste="texto" data-passo="1" aria-label="Aumentar texto">A+</button>
-        </div>
-      </section>
-
-      <section class="ajuste" data-para="pdf">
-        <h2 class="ajuste-titulo">Ampliação da página</h2>
-        <div class="passos">
-          <button type="button" data-ajuste="zoom" data-passo="-1" aria-label="Reduzir página">−</button>
-          <output data-valor="zoom" aria-live="polite"></output>
-          <button type="button" data-ajuste="zoom" data-passo="1" aria-label="Ampliar página">+</button>
-        </div>
-      </section>
-    </div>
-
-    <div class="progresso" id="progresso" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+<body data-tema="mapa">
+  <a class="pular" href="#conteudo-principal">Pular para o conteúdo</a>
+  <header class="barra">
+    <strong>Plano de Estudos</strong>
+    <nav aria-label="Telas">
+      <a href="#/mapa">Mapa</a>
+      <a href="#/conteudo">Conteúdo</a>
+      <a href="#/referencias">Referências</a>
+    </nav>
   </header>
-  <!-- #endregion -->
-
-  <main>
-    <!-- #region Início -->
-    <section class="inicio" aria-labelledby="inicio-titulo">
-      <div class="inicio-texto">
-        <h1 class="inicio-titulo" id="inicio-titulo">Leia, grife e volte depois.</h1>
-        <p class="inicio-lide">Abra um EPUB, PDF ou Markdown. Os grifos ficam salvos neste navegador e reaparecem quando você abrir o mesmo arquivo de novo.</p>
-        <p class="inicio-nota">O arquivo é lido no seu navegador e não é enviado a nenhum servidor.</p>
-      </div>
-
-      <div class="folha-entrada">
-        <p class="aviso" id="aviso" role="alert" hidden></p>
-        <button type="button" class="acao-principal" data-abrir>Escolher arquivos</button>
-        <p class="folha-dica">Livro ou backup (.leitor). Você pode escolher ou soltar vários de uma vez.</p>
-
-        <dl class="formatos">
-          <div class="formato">
-            <dt>EPUB</dt>
-            <dd>Livros. Navegue por capítulos e ajuste o tamanho do texto.</dd>
-          </div>
-          <div class="formato">
-            <dt>PDF</dt>
-            <dd>Documentos com páginas fixas. Amplie a página e selecione o texto.</dd>
-          </div>
-          <div class="formato">
-            <dt>Markdown</dt>
-            <dd>Notas e textos, com títulos, listas, tabelas e código.</dd>
-          </div>
-        </dl>
-      </div>
+  <main id="conteudo-principal" tabindex="-1">
+    <section data-tela="mapa" hidden>
+      <div class="abertura"><h1 tabindex="-1">Mapa de estudo</h1><p>Diga o que quer aprender e copie o prompt.</p></div>
+      <div class="grade"></div>
     </section>
-    <!-- #endregion -->
-
-    <article id="leitor" class="leitor" tabindex="-1" aria-label="Documento aberto"></article>
+    <section data-tela="conteudo" hidden>
+      <div class="abertura"><h1 tabindex="-1">Conteúdo</h1><p>Escolha um módulo e o formato da aula.</p></div>
+      <div class="grade"></div>
+    </section>
+    <section data-tela="referencias" hidden>
+      <div class="abertura"><h1 tabindex="-1">Referências</h1><p>Monte a busca de materiais sobre o assunto.</p></div>
+      <div class="grade"></div>
+    </section>
   </main>
-
-  <!-- Bibliotecas (precisa de internet) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
-
-  <!-- Grifos -->
-  <script src="js/grifos/ancora.js"></script>
-  <script src="js/grifos/armazenamento.js"></script>
-  <script src="js/grifos/grifos.js"></script>
-
-  <!-- Interface -->
-  <script src="js/interface.js"></script>
-
-  <!-- Um arquivo por formato -->
-  <script src="js/formatos/epub.js"></script>
-  <script src="js/formatos/pdf.js"></script>
-  <script src="js/formatos/markdown.js"></script>
-
-  <script src="js/script.js"></script>
-  <script src="js/backup.js"></script>
-  <script src="js/mesa.js"></script>
+  <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+  <noscript>Ative o JavaScript para usar o app.</noscript>
+  <script src="js/base.js"></script>
+  <script src="templates/mapa.js"></script>
+  <script src="templates/conteudo.js"></script>
+  <script src="templates/referencias.js"></script>
+  <script src="js/demonstracao.js"></script>
 </body>
 </html>
